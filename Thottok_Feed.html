@@ -4,12 +4,216 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Thottok</title>
+<style>
+:root {
+  --bg: #000;
+  --card: #16181c;
+  --border: #2f3336;
+  --text: #e7e9ea;
+  --muted: #71767b;
+  --accent: #1d9bf0;
+  --like: #f91880;
+  --success: #00ba7c;
+  --danger: #f4212e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  min-height: 100vh;
+}
+.header {
+  position: sticky;
+  top: 0;
+  background: rgba(0,0,0,0.9);
+  backdrop-filter: blur(12px);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 1.4rem; font-weight: 800; }
+.stats-bar { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); }
+.stat strong { color: var(--text); }
+.composer { padding: 16px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #1d9bf0, #7856ff); flex-shrink: 0; }
+.composer-main { flex: 1; }
+textarea {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  font-size: 1.15rem; resize: none; outline: none; min-height: 60px; font-family: inherit;
+}
+.composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+select, button.post-btn {
+  background: var(--accent); color: white; border: none; border-radius: 9999px;
+  padding: 8px 16px; font-weight: 700; cursor: pointer;
+}
+select { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; }
+.post { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; }
+.post-content { flex: 1; }
+.post-header { display: flex; gap: 6px; align-items: center; font-size: 0.95rem; }
+.username { font-weight: 700; }
+.handle, .time { color: var(--muted); }
+.caption { margin: 6px 0 10px; font-size: 1rem; line-height: 1.4; }
+.media {
+  border-radius: 16px; overflow: hidden; margin-bottom: 10px; height: 280px;
+  display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white;
+}
+.media.casual { background: linear-gradient(135deg, #0ea5e9, #22d3ee); }
+.media.trend { background: linear-gradient(135deg, #f97316, #facc15); }
+.media.sponsored { background: linear-gradient(135deg, #10b981, #34d399); }
+.media.controversial { background: linear-gradient(135deg, #ef4444, #f97316); }
+.actions { display: flex; justify-content: space-between; max-width: 380px; color: var(--muted); font-size: 0.9rem; }
+.action { display: flex; align-items: center; gap: 6px; }
+.action.likes { color: var(--like); }
+.action.good { color: var(--success); }
+.action.bad { color: var(--danger); }
+.intensity-bar { height: 4px; background: #2f3336; margin-top: 4px; border-radius: 2px; }
+.intensity-fill { height: 100%; background: linear-gradient(90deg, #00ba7c, #ffd400, #f4212e); width: 0%; border-radius: 2px; transition: width 0.3s; }
+.win { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 100; }
+.win-box { background: #16181c; padding: 32px; border-radius: 16px; text-align: center; border: 1px solid var(--border); }
+</style>
 </head>
-<body style="font-family:sans-serif;background:#000;color:#fff;padding:40px;text-align:center;">
-<h1>Thottok v1</h1>
-<p>The full playable version with embedded images is large (~4.4MB).</p>
-<p>Download the complete <code>Thottok_Feed.html</code> from the conversation artifacts and open it in a browser.</p>
-<p>Or clone the repo and replace this file with the full version.</p>
-<p><a href="https://github.com/apollochamp/thottokv1" style="color:#1d9bf0;">View on GitHub</a></p>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">Thottok</div>
+    <div class="stats-bar">
+      <div class="stat">Week <strong id="week">1</strong></div>
+      <div class="stat">Followers <strong id="followers">100</strong></div>
+      <div class="stat">Rep <strong id="reputation">80</strong></div>
+    </div>
+  </div>
+  <div style="padding: 8px 16px; border-bottom: 1px solid var(--border);">
+    <div style="font-size:0.8rem;color:var(--muted);">Content Intensity</div>
+    <div class="intensity-bar"><div class="intensity-fill" id="intensity-bar"></div></div>
+  </div>
+  <div class="composer">
+    <div class="avatar"></div>
+    <div class="composer-main">
+      <textarea id="caption" placeholder="What's happening?" maxlength="280"></textarea>
+      <div class="composer-actions">
+        <select id="post-type">
+          <option value="casual">Casual Post</option>
+          <option value="trend">Trend / Challenge</option>
+          <option value="sponsored">Sponsored</option>
+          <option value="controversial">Hot Take</option>
+        </select>
+        <button class="post-btn" onclick="makePost()">Post</button>
+      </div>
+    </div>
+  </div>
+  <div class="feed" id="feed"></div>
+</div>
+<div class="win" id="win">
+  <div class="win-box">
+    <h2 style="color:#00ba7c;margin-bottom:12px;">1 Million Followers!</h2>
+    <p>You grew the account successfully.</p>
+    <p style="margin:16px 0;color:#71767b">Final week: <span id="final-week"></span></p>
+    <button class="post-btn" onclick="location.reload()">New Game</button>
+  </div>
+</div>
+<script>
+const EMOJIS = {
+  casual: ["\u2615", "\ud83d\udcf8", "\ud83c\udf3f", "\ud83d\ude0a"],
+  trend: ["\ud83d\udd25", "\u26a1", "\ud83c\udfaf", "\ud83d\ude80"],
+  sponsored: ["\u2728", "\ud83d\udce6", "\ud83d\udc8e", "\ud83d\udecd\ufe0f"],
+  controversial: ["\ud83d\udca5", "\ud83d\udce2", "\u26a0\ufe0f", "\ud83d\udde3\ufe0f"]
+};
+let state = { week: 1, followers: 100, intensity: 0, reputation: 80, posts: [] };
+function formatNum(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1) + "M";
+  if (n >= 1000) return (n/1000).toFixed(1) + "K";
+  return Math.floor(n).toString();
+}
+function updateHeader() {
+  document.getElementById("week").textContent = state.week;
+  document.getElementById("followers").textContent = formatNum(state.followers);
+  document.getElementById("reputation").textContent = Math.floor(state.reputation);
+  document.getElementById("intensity-bar").style.width = Math.min(100, state.intensity) + "%";
+  if (state.followers >= 1000000) {
+    document.getElementById("final-week").textContent = state.week;
+    document.getElementById("win").style.display = "flex";
+  }
+}
+function makePost() {
+  const type = document.getElementById("post-type").value;
+  let caption = document.getElementById("caption").value.trim();
+  if (!caption) caption = getDefaultCaption(type);
+  const emojis = EMOJIS[type];
+  const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+  const variance = 0.5 + Math.random() * 1.0;
+  let baseGain = 0, intensityGain = 0, repChange = 0, flopChance = 0.15;
+  if (type === "casual") { baseGain = 60 + Math.random()*80; intensityGain = 2+Math.random()*4; repChange = 1; flopChance = 0.12; }
+  else if (type === "trend") { baseGain = 200 + Math.random()*250; intensityGain = 6+Math.random()*8; repChange = Math.random()>0.6?-1:1; flopChance = 0.22; }
+  else if (type === "sponsored") { baseGain = 500 + Math.random()*400; intensityGain = 10+Math.random()*8; repChange = -4-Math.random()*5; flopChance = 0.28; }
+  else if (type === "controversial") { baseGain = 1200 + Math.random()*1000; intensityGain = 15+Math.random()*12; repChange = -7-Math.random()*10; flopChance = 0.38; }
+  const repMod = 0.6 + (state.reputation / 160);
+  let followersDelta = Math.floor(baseGain * variance * repMod * (1 + state.intensity / 250));
+  let likes = Math.floor(followersDelta * (0.4 + Math.random() * 0.5));
+  let outcome = "normal";
+  if (Math.random() < flopChance) {
+    followersDelta = -Math.floor(Math.abs(followersDelta) * (0.3 + Math.random()*0.5));
+    likes = Math.floor(Math.abs(likes) * 0.3);
+    outcome = "flop";
+  } else if (Math.random() < 0.08) {
+    followersDelta = Math.floor(followersDelta * 2.5);
+    likes = Math.floor(likes * 2.2);
+    outcome = "viral";
+  }
+  state.followers = Math.max(0, state.followers + followersDelta);
+  state.intensity = Math.min(100, state.intensity + intensityGain);
+  state.reputation = Math.max(0, Math.min(100, state.reputation + repChange));
+  state.week++;
+  state.posts.unshift({ caption, type, emoji, likes, followersDelta, outcome, week: state.week-1 });
+  if (state.posts.length > 25) state.posts.pop();
+  renderFeed();
+  updateHeader();
+  document.getElementById("caption").value = "";
+}
+function getDefaultCaption(type) {
+  const d = {
+    casual: ["Just living my best life \u2600\ufe0f", "Morning coffee and good vibes", "Simple days are the best days"],
+    trend: ["Trying the new challenge everyone is talking about", "This was way harder than it looked", "Jumping on the trend"],
+    sponsored: ["Loving this new product \u2728 #ad", "Partnered with a brand I actually use", "Check the link in bio"],
+    controversial: ["Unpopular opinion incoming...", "Nobody is talking about this enough", "Hot take:"]
+  };
+  return d[type][Math.floor(Math.random()*d[type].length)];
+}
+function renderFeed() {
+  document.getElementById("feed").innerHTML = state.posts.map(p => {
+    const deltaClass = p.followersDelta >= 0 ? "good" : "bad";
+    const deltaText = (p.followersDelta >= 0 ? "+" : "") + formatNum(p.followersDelta);
+    const badge = p.outcome === "viral" ? " \ud83d\udd25 Viral" : p.outcome === "flop" ? " \ud83d\udcc9 Flop" : "";
+    return `<div class="post">
+      <div class="avatar"></div>
+      <div class="post-content">
+        <div class="post-header">
+          <span class="username">Your Influencer</span>
+          <span class="handle">@thottokstar</span>
+          <span class="time">\u00b7 Week ${p.week}</span>
+        </div>
+        <div class="caption">${p.caption}${badge}</div>
+        <div class="media ${p.type}">${p.emoji}</div>
+        <div class="actions">
+          <div class="action likes">\u2665 ${formatNum(p.likes)}</div>
+          <div class="action ${deltaClass}">${deltaText} followers</div>
+          <div class="action">\u2197</div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+updateHeader();
+</script>
 </body>
 </html>
