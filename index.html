@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thottok</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">Thottok</div>
+    <div class="stats-bar">
+      <div class="stat">Week <strong id="week">1</strong></div>
+      <div class="stat">Followers <strong id="followers">100</strong></div>
+      <div class="stat">Rep <strong id="reputation">80</strong></div>
+    </div>
+  </div>
+
+  <div class="intensity-container">
+    <div class="intensity-label">Content Intensity</div>
+    <div class="intensity-bar"><div class="intensity-fill" id="intensity-bar"></div></div>
+  </div>
+
+  <div class="composer">
+    <div class="avatar"></div>
+    <div class="composer-main">
+      <textarea id="caption" placeholder="What's happening?" maxlength="280"></textarea>
+      <div class="composer-actions">
+        <select id="post-type">
+          <option value="casual">Casual Post</option>
+          <option value="trend">Trend / Challenge</option>
+          <option value="sponsored">Sponsored</option>
+          <option value="controversial">Hot Take</option>
+        </select>
+        <button class="post-btn" onclick="makePost()">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+</div>
+
+<div class="win" id="win">
+  <div class="win-box">
+    <h2>1 Million Followers!</h2>
+    <p>You grew the account successfully.</p>
+    <p class="final-week">Final week: <span id="final-week"></span></p>
+    <button class="post-btn" onclick="location.reload()">New Game</button>
+  </div>
+</div>
+
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
